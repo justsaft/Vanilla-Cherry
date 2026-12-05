@@ -11,7 +11,8 @@ on:
     # Tuesdays 06:00 UTC, after vos-ci-building has refreshed its builder image
     # (Mon 02:00) and its prebuilt releases (Mon 06:00; GitHub often starts cron runs hours late). Scheduled
     # runs only build when the base image changed (see check_update in
-    # vib-build.yml); every other trigger always builds.
+    # vib-build.yml, which also tracks the latest Tailscale release); every
+    # other trigger always builds.
     - cron: '0 6 * * 2'
 
 jobs:

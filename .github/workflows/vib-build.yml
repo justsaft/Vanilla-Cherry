@@ -78,11 +78,19 @@ jobs:
           github-token: ${{ github.token }}
           run-id: ${{ env.LAST_RUN_ID }}
 
-      - name: Check if there was an update to the base image
+      # The fingerprint covers every input that changes without a commit here:
+      # the base image and the newest Tailscale release (modules/628-tailscale.yml
+      # installs it from Tailscale's own apt repo, so the base image digest alone
+      # would miss a new version).
+      - name: Check if there was an update to the base image or Tailscale
         run: |
           touch digest.txt
           mv digest.txt last_digest.txt
-          skopeo inspect --raw docker://${{ env.BASE_IMAGE }} | sha256sum > digest.txt
+          TAILSCALE_VERSION="$(curl -fsSL https://pkgs.tailscale.com/stable/debian/dists/sid/main/binary-amd64/Packages \
+            | awk '/^Package: tailscale$/ {p=1} p && /^Version:/ {print $2; p=0}' | sort -V | tail -1)"
+          [ -n "$TAILSCALE_VERSION" ]
+          echo "Latest Tailscale is: $TAILSCALE_VERSION"
+          { skopeo inspect --raw docker://${{ env.BASE_IMAGE }} | sha256sum; echo "tailscale $TAILSCALE_VERSION"; } > digest.txt
           echo Old digest is: $(cat last_digest.txt)
           echo New digest is: $(cat digest.txt)
           echo "HAS_UPDATES=$(cmp -s digest.txt last_digest.txt; echo $?)" >> "$GITHUB_ENV"
