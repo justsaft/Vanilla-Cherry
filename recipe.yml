@@ -99,13 +99,14 @@ stages:
       - apt purge --autoremove -y
       - apt clean
       - lpkg --lock
-#     - rsync -a /etc/ /sysconf/
-#     cleanup:
-#       - /sysconf/resolv.conf
 
-
-# - id: initrd
-#   base: build
-#   runs:
-#     commands:
-#       - touch $(readlink -f /initrd.img)
+COMMENT      - rsync -a /etc/ /sysconf/
+COMMENT      cleanup:
+COMMENT        - /sysconf/resolv.conf
+COMMENT 
+COMMENT 
+COMMENT  - id: initrd
+COMMENT    base: build
+COMMENT    runs:
+COMMENT      commands:
+COMMENT        - touch $(readlink -f /initrd.img)
