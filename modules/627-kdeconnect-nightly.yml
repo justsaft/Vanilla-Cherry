@@ -21,9 +21,9 @@ sources:
     only-arches: [arm64]
 
   - type: file
-    url: https://github.com/KDE/kdeconnect-kde/blob/master/daemon/org.kde.kdeconnect.service.in
+    url: https://raw.githubusercontent.com/KDE/kdeconnect-kde/master/daemon/org.kde.kdeconnect.service.in
   - type: file
-    url: https://github.com/KDE/kdeconnect-kde/blob/master/daemon/org.kde.kdeconnect.daemon.desktop.cmake
+    url: https://raw.githubusercontent.com/KDE/kdeconnect-kde/master/daemon/org.kde.kdeconnect.daemon.desktop.cmake
 
 commands:
   - ARCH=$(dpkg --print-architecture)
@@ -33,9 +33,9 @@ commands:
   - KDECONNECT_DESKTOP_FILE=/sources/kdeconnect-nightly-install/org.kde.kdeconnect.daemon.desktop/kdeconnect-nightly-install.cmake
   - sed -i "s|@KDE_INSTALL_FULL_BINDIR@|$KDECONNECT_INSTALL_PREFIX/bin|g" ${KDECONNECT_DBUS_DAEMON_FILE}
   - sed -i "s|@kdeconnectd_prefix@|$KDECONNECT_INSTALL_PREFIX/bin/|g" ${KDECONNECT_DESKTOP_FILE}
-  - cp ${KDECONNECT_DESKTOP_FILE} /usr/share/applications/
-  - cp ${KDECONNECT_DESKTOP_FILE} /etc/xdg/autostart/
-  - cp ${KDECONNECT_DBUS_DAEMON_FILE} /usr/local/share/dbus-1/system-services
+  - install -D -m 644 ${KDECONNECT_DESKTOP_FILE} /usr/share/applications/org.kde.kdeconnect.daemon.desktop
+  - install -D -m 644 ${KDECONNECT_DESKTOP_FILE} /etc/xdg/autostart/org.kde.kdeconnect.daemon.desktop
+  - install -D -m 644 ${KDECONNECT_DBUS_DAEMON_FILE} /usr/local/share/dbus-1/system-services/org.kde.kdeconnect.service
   - cp -r /sources/kdeconnect-nightly-install/libei-1.6.0-${ARCH}/usr/* /usr
 
 modules:
