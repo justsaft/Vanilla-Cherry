@@ -55,6 +55,7 @@ stages:
 #else
       - gh:vanilla-os/nvidia-exp-image:dev:modules/50-nvidia-driver-install.yml
 #endif
+
       - modules/500-system.yml
       - modules/600-utils.yml
       - modules/601-audio.yml
@@ -71,15 +72,21 @@ stages:
 
       - modules/620-gaming.yml
       - PREPROCESS(modules/624-openrgb-v2.yml)
+
+#if defined(BUILD_WITH_SYNCTHING)
       - modules/625-syncthing.yml
+#endif
+
 #if defined(BUILD_WITH_WIRESHARK)
       - modules/626-wireshark.yml
 #endif
-#if !defined(BUILD_WITH_KDECONNECT_FROM_REPOS)
-      - modules/627-kdeconnect-nightly.yml
-#else
+
+#if defined(BUILD_WITH_KDECONNECT_FROM_REPOS)
       - modules/627-kdeconnect.yml
+#else
+      - modules/627-kdeconnect-nightly.yml
 #endif
+
       - modules/628-tailscale.yml
       - modules/629-lact.yml
       - modules/700-gs-customization.yml
@@ -89,16 +96,16 @@ stages:
     type: shell
     commands:
       - SUDO_FORCE_REMOVE=yes apt purge -y sudo
-      - apt autoremove -y
+      - apt purge --autoremove -y
       - apt clean
       - lpkg --lock
-      - rsync -a /etc/ /sysconf/
-    cleanup:
-      - /sysconf/resolv.conf
+#     - rsync -a /etc/ /sysconf/
+#     cleanup:
+#       - /sysconf/resolv.conf
 
 
-- id: initrd
-  base: build
-  runs:
-    commands:
-      - touch $(readlink -f /initrd.img)
+# - id: initrd
+#   base: build
+#   runs:
+#     commands:
+#       - touch $(readlink -f /initrd.img)
