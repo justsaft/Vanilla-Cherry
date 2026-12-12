@@ -5,14 +5,20 @@ sources:
     - gnome-shell-extension-appindicator
     - gnome-shell-extension-dashtodock
     - gnome-shell-extension-gamemode
-    - gnome-shell-extension-window-list
     - gnome-shell-extension-autohidetopbar
     - gnome-shell-extension-no-annoyance
     - gnome-shell-extension-caffeine
     - gnome-shell-extension-workspace-indicator
-    - dconf-gsettings-backend
+    - gnome-shell-extension-middleclickclose
 
 modules:
+  - name: remove-extensions-i-dont-need
+    type: shell
+    commands:
+      - apt purge -y --autoremove \
+            gnome-shell-extension-native-window-placement \
+            gnome-shell-extension-drive-menu
+
   - name: gtk2-theming
     type: apt
     sources:
@@ -47,3 +53,6 @@ modules:
     sources:
       - packages:
         - brightnessctl
+        - alsa-utils
+        - pulseaudio-utils
+        - dconf-gsettings-backend

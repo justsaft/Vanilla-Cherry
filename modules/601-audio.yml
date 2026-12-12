@@ -2,8 +2,6 @@ name: audio-utils
 type: apt
 sources:
   - packages:
-    - pulseaudio-utils
-    - alsa-utils
     - pipewire-alsa
     - pipewire-v4l2
     - pipewire-jack
