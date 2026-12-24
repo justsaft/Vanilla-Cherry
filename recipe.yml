@@ -517,6 +517,10 @@ stages:
 
   modules:
 #if !defined(BUILD_DESKTOP_BASE)
+  - name: vanilla-tools
+    type: includes
+    includes:
+      - modules-desktop/00-vanilla-tools.yml
   - name: init-setup
     type: shell
     commands:
