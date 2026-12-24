@@ -277,6 +277,7 @@ stages:
   runs:
     commands:
       - echo 'APT::Install-Recommends "1";' > /etc/apt/apt.conf.d/01norecommends
+      - "echo 'DPkg::Options:: \"--force-confold\";' > /etc/apt/apt.conf.d/01force-confold"
       - apt-mark hold man man-db
   cleanup:
     - /boot/initrd.img*
@@ -382,6 +383,7 @@ stages:
   runs:
     commands:
       - echo 'APT::Install-Recommends "1";' > /etc/apt/apt.conf.d/01norecommends
+      - "echo 'DPkg::Options:: \"--force-confold\";' > /etc/apt/apt.conf.d/01force-confold"
   cleanup:
     - /boot/initrd.img*
     - "/tmp/*"
@@ -503,6 +505,7 @@ stages:
   runs:
     commands:
       - echo 'APT::Install-Recommends "1";' > /etc/apt/apt.conf.d/01norecommends
+      - "echo 'DPkg::Options:: \"--force-confold\";' > /etc/apt/apt.conf.d/01force-confold"
   cleanup:
     - /boot/initrd.img*
     - "/tmp/*"
