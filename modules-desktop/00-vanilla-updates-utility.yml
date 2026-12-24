@@ -1,0 +1,9 @@
+name: vanilla-updates-utility
+type: shell
+commands:
+  - cp -a /build/vanilla-updates-utility/usr/. /usr/
+  - rm -rf /build/vanilla-updates-utility
+  - apt-get install -y -qq --no-install-recommends libglib2.0-bin desktop-file-utils gtk-update-icon-cache
+  - glib-compile-schemas /usr/share/glib-2.0/schemas
+  - gtk-update-icon-cache -f -t /usr/share/icons/hicolor
+  - update-desktop-database /usr/share/applications

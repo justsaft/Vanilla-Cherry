@@ -1,0 +1,5 @@
+name: vanilla-desktop-base
+type: shell
+commands:
+  - apt-get install -y -qq --no-install-recommends "/build/vanilla-desktop-base/*.deb"
+  - rm -rf /build/vanilla-desktop-base
