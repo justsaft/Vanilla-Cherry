@@ -6,7 +6,7 @@
 #define IMAGE_NAME vanilla-cherry
 #endif
 #ifndef BASE_IMAGE
-#define BASE_IMAGE ghcr.io/vanilla-os/gnome:latest
+#define BASE_IMAGE ghcr.io/vanilla-os/pico:latest
 #endif
 
 #endif

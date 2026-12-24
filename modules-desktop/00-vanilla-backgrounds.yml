@@ -1,0 +1,5 @@
+name: vanilla-backgrounds
+type: shell
+commands:
+  - apt-get install -y -qq --no-install-recommends "/build/vanilla-backgrounds/*.deb"
+  - rm -rf /build/vanilla-backgrounds

@@ -11,10 +11,491 @@ id: IMAGE_NAME
 vibversion: 1.1.0
 
 stages:
-- id: build
+- id: APX_RS_BUILD
+  base: ghcr.io/vanilla-os/pico:latest
+  addincludes: false
+  singlelayer: false
+  args:
+    DEBIAN_FRONTEND: noninteractive
+  modules:
+    - name: build-apx-rs
+      type: make
+      installCommand: make PREFIX=/usr DESTDIR=/stage install
+      sources:
+        - type: git
+          url: https://github.com/justsaft/apx-rs
+          tag: main
+      modules:
+        - name: install-apx-rs-deps
+          type: apt
+          sources:
+            - packages:
+              - rustc
+              - cargo
+              - build-essential
+              - pkg-config
+              - gettext
+              - libglib2.0-dev-bin
+              - libgtk-4-dev
+              - libadwaita-1-dev
+              - libvte-2.91-gtk4-dev
+              - make
+
+#if defined(DO_BUILDS_IN_STAGES)
+- id: DISTROBOX_BUILD
+  base: ghcr.io/vanilla-os/pico:latest
+  addincludes: false
+  singlelayer: false
+  args:
+    DEBIAN_FRONTEND: noninteractive
+  modules:
+    - name: build-distrobox
+      type: make
+      installCommand: make PREFIX=/usr DESTDIR=/stage install
+      sources:
+        - type: git
+          url: https://github.com/89luca89/distrobox.git
+          tag: main
+      modules:
+        - name: install-distrobox-deps
+          type: apt
+          sources:
+            - packages:
+                - golang-go
+                - make
+                - podman
+
+- id: VANILLA_DESKTOP_BASE
+  base: ghcr.io/vanilla-os/pico:latest
+  addincludes: false
+  singlelayer: false
+  args:
+    DEBIAN_FRONTEND: noninteractive
+  modules:
+    - name: build-vanilla-desktop-base-dpkg
+      type: shell
+      commands:
+        - apt-get install -y -qq --no-install-recommends build-essential dpkg-dev dh-make librsvg2-bin optipng
+        - cd /sources/build-vanilla-desktop-base-dpkg/desktop-base
+        - dpkg-buildpackage -d -us -uc -b
+        - mkdir -p /stage
+        - cp -a "../*.deb" /stage
+      sources:
+        - type: git
+          url: https://github.com/Vanilla-OS/desktop-base.git
+          tag: v1.0.1
+          paths:
+            - desktop-base
+
+- id: VANILLA_ABROOT_ROLLBACK_NOTIF
+  base: ghcr.io/vanilla-os/pico:latest
+  addincludes: false
+  singlelayer: false
+  modules:
+    - name: abroot-rollback-notifier-meson-build
+      type: meson
+      buildflags:
+        - --prefix=/usr
+        - --destdir=/stage
+      sources:
+        - type: git
+          url: https://github.com/Vanilla-OS/abroot-rollback-notifier
+          tag: v1.0.2
+      modules:
+        - name: install-abroot-rollback-notifier-meson-build-deps
+          type: apt
+          sources:
+            - packages:
+              - build-essential
+              - gettext
+              - meson
+
+- id: VANILLA_BACKGROUNDS
+  base: ghcr.io/vanilla-os/pico:latest
+  addincludes: false
+  singlelayer: false
+  modules:
+    - name: stage-vanilla-backgrounds-dpkg
+      type: shell
+      commands:
+        - mkdir -p /stage
+        - cp -a "/sources/build-vanilla-backgrounds-dpkg/*.deb" /stage
+      modules:
+        - name: build-vanilla-backgrounds-dpkg
+          type: dpkg-buildpackage
+          source:
+            type: git
+            url: https://github.com/Vanilla-OS/vanilla-backgrounds.git
+            tag: v1.0.5
+            paths:
+              - vanilla-backgrounds
+          modules:
+            - name: install-vanilla-backgrounds-deps
+              type: apt
+              sources:
+                - packages:
+                  - dpkg-dev
+                  - debhelper-compat
+                  - dh-sequence-gnome
+                  - libglib2.0-dev
+                  - meson
+
+- id: VANILLA_GNOME_DEFAULT_SETTINGS
+  base: ghcr.io/vanilla-os/pico:latest
+  addincludes: false
+  singlelayer: false
+  modules:
+    - name: stage-vanilla-gnome-default-settings-dpkg
+      type: shell
+      commands:
+        - mkdir -p /stage
+        - cp -a "/sources/build-vanilla-gnome-default-settings-dpkg/*.deb" /stage
+      modules:
+        - name: build-vanilla-gnome-default-settings-dpkg
+          type: dpkg-buildpackage
+          source:
+            type: git
+            url: https://github.com/Vanilla-OS/vanilla-gnome-default-settings.git
+            tag: v0.1.1
+            paths:
+              - vanilla-gnome-default-settings
+          modules:
+            - name: vanilla-gnome-default-settings-deps-install
+              type: apt
+              sources:
+                - packages:
+                  - dpkg-dev
+                  - libglib2.0-bin
+
+- id: VANILLA_SIDELOAD_UTIL
+  base: ghcr.io/vanilla-os/pico:latest
+  addincludes: false
+  singlelayer: false
+  modules:
+    - name: stage-vanilla-sideload-dpkg
+      type: shell
+      commands:
+        - mkdir -p /stage
+        - cp -a "/sources/build-vanilla-sideload-dpkg/*.deb" /stage
+      modules:
+        - name: build-vanilla-sideload-dpkg
+          type: dpkg-buildpackage
+          source:
+            type: git
+            url: https://github.com/Vanilla-OS/sideload-utility
+            tag: v1.1.1
+            paths:
+              - vanilla-sideload
+          modules:
+            - name: install-sideload-utility-deps
+              type: apt
+              sources:
+                - packages:
+                  - build-essential
+                  - debhelper
+                  - desktop-file-utils
+                  - dpkg-dev
+                  - gettext
+                  - gir1.2-nma4-1.0
+                  - libadwaita-1-dev
+                  - libjpeg-dev
+                  - libnm0
+                  - libnm-dev
+                  - libnma0
+                  - libnma-gtk4-0
+                  - libnma-gtk4-dev
+                  - make
+                  - meson
+                  - python3
+
+- id: VANILLA_UPDATES_UTIL
+  base: ghcr.io/vanilla-os/pico:latest
+  addincludes: false
+  singlelayer: false
+  modules:
+    - name: vanilla-updates-utility
+      type: meson
+      buildflags:
+        - --prefix=/usr
+        - --destdir=/stage
+      sources:
+        - type: git
+          url: https://github.com/Vanilla-OS/vanilla-updates-utility
+          tag: v1.1.1
+      modules:
+        - name: vanilla-updates-utility-deps-install
+          type: apt
+          sources:
+            - packages:
+              - build-essential
+              - gettext
+              - libadwaita-1-dev
+              - meson
+
+- id: VANILLA_PRIME_UTIL
+  base: ghcr.io/vanilla-os/pico:latest
+  addincludes: false
+  singlelayer: false
+  modules:
+    - name: stage-vanilla-prime-utility-dpkg
+      type: shell
+      commands:
+        - mkdir -p /stage
+        - cp -a "/sources/build-vanilla-prime-utility-dpkg/*.deb" /stage
+      modules:
+        - name: build-vanilla-prime-utility-dpkg
+          type: dpkg-buildpackage
+          source:
+            type: git
+            url: https://github.com/Vanilla-OS/vanilla-prime-utility
+            tag: v1.0.5
+            paths:
+              - vanilla-prime-utility
+          modules:
+          - name: vanilla-prime-utility-deps-install
+            type: apt
+            sources:
+              - packages:
+                - build-essential
+                - gettext
+                - libadwaita-1-dev
+                - meson
+
+
+#endif
+
+#if defined(BUILD_CORE_BASE)
+
+- id: CORE_BASE_BUILD_STAGE
   base: BASE_IMAGE
   singlelayer: false
-  addincludes: true
+  adds:
+    - srcdst:
+        includes.container: /
+  args:
+    DEBIAN_FRONTEND: noninteractive
+  runs:
+    commands:
+      - echo 'APT::Install-Recommends "1";' > /etc/apt/apt.conf.d/01norecommends
+      - apt-mark hold man man-db
+  cleanup:
+    - /boot/initrd.img*
+    - /var/cache/apt/pkgcache.bin
+    - /var/cache/debconf
+    - /var/cache/dictionaries-common
+    - /var/cache/fontconfig
+    - /var/cache/ldconfig
+    - /var/cache/man
+    - /var/lib/dbus/machine-id
+    - "/var/log/*"
+
+#if !defined(DO_BUILDS_IN_STAGES)
+#error Building the core base image needs DO_BUILDS_IN_STAGES defined
+#endif
+
+  copy:
+    - from: APX_RS_BUILD
+      srcdst:
+        "/stage": /
+    - from: DISTROBOX_BUILD
+      srcdst:
+        "/stage": /
+
+  modules:
+    - name: core-packages-modules
+      type: includes
+      includes:
+        - gh:vanilla-os/core-image:dev:modules/00-vanilla-abroot.yml
+        - gh:vanilla-os/core-image:dev:modules/00-vanilla-base-files.yml
+        - gh:vanilla-os/core-image:dev:modules/00-vanilla-continuity.yml
+        - gh:vanilla-os/core-image:main:modules/00-vanilla-apx-stacks.yml
+        - gh:vanilla-os/core-image:dev:modules/01-kernel.yml
+        - gh:vanilla-os/core-image:dev:modules/02-kernel-version-file.yml
+        - gh:vanilla-os/core-image:dev:modules/02-kernel-system-map.yml
+        - gh:vanilla-os/core-image:dev:modules/03-fswarn.yml
+        - gh:vanilla-os/core-image:dev:modules/05-firmware.yml
+        - modules-core/10-input-and-locale.yml
+        - gh:vanilla-os/core-image:dev:modules/20-ssh.yml
+        - gh:vanilla-os/core-image:dev:modules/30-utils.yml
+        - gh:vanilla-os/core-image:dev:modules/32-libfuse2-compat.yml
+        - gh:vanilla-os/core-image:dev:modules/40-essentials.yml
+        - gh:vanilla-os/core-image:dev:modules/41-move-boot-scripts.yml
+        - gh:vanilla-os/core-image:dev:modules/45-lvm-fix.yml
+        - gh:vanilla-os/core-image:dev:modules/46-filesystem-upgrade.yml
+        - gh:vanilla-os/core-image:dev:modules/50-fs.yml
+        - gh:vanilla-os/core-image:dev:modules/60-sound.yml
+        - gh:vanilla-os/core-image:dev:modules/70-compression.yml
+        - gh:vanilla-os/core-image:dev:modules/90-network.yml
+        - gh:vanilla-os/core-image:dev:modules/91-iptables.yml
+        - gh:vanilla-os/core-image:dev:modules/100-modules.yml
+        - gh:vanilla-os/core-image:dev:modules/110-fwupd.yml
+        - gh:vanilla-os/core-image:dev:modules/120-fingerprint.yml
+        COMMENT Disable manpage entirely soon instead - gh:vanilla-os/core-image:dev:modules/140-manpages.yml
+        - gh:vanilla-os/core-image:dev:modules/150-init-executable.yml
+        - gh:vanilla-os/core-image:dev:modules/998-podman-registry.yml
+        - gh:vanilla-os/core-image:dev:modules/999-replace-locale-gen.yml
+        - gh:vanilla-os/core-image:dev:modules/999-remove-grub-files.yml
+
+    - name: runroot
+      type: shell
+      commands:
+        - chmod +x /usr/bin/runroot
+
+    - name: cleanup
+      type: shell
+      commands:
+        - apt remove -y golang-go make dpkg-dev build-essential
+        - apt autoremove -y
+        - apt clean
+
+    - name: polkit-remember-auth
+      type: shell
+      commands:
+        - sed -ie 's/auth_admin/auth_admin_keep/' /usr/share/polkit-1/actions/org.freedesktop.policykit.policy
+#endif
+
+
+#if defined(SERVER)
+#if defined(NOVIDIA)
+#elif defined(NV580)
+      - modules/50-nvidia-580-driver-install.yml
+#else
+      - gh:vanilla-os/nvidia-exp-image:dev:modules/50-nvidia-driver-install.yml
+#endif
+#elif defined(DEVELOPMENT_GUEST_CONTAINER)
+#else
+#endif
+
+#if defined(BUILD_DESKTOP_BASE)
+- id: DESKTOP_BASE_BUILD_STAGE
+#if defined(BUILD_CORE_BASE)
+  base: CORE_BASE_BUILD_STAGE
+#else
+  base: BASE_IMAGE
+#endif
+  singlelayer: false
+  adds:
+    - srcdst:
+        includes.container: /
+  args:
+    DEBIAN_FRONTEND: noninteractive
+  runs:
+    commands:
+      - echo 'APT::Install-Recommends "1";' > /etc/apt/apt.conf.d/01norecommends
+  cleanup:
+    - /boot/initrd.img*
+    - "/tmp/*"
+    - /var/cache/apt/pkgcache.bin
+    - /var/cache/debconf
+    - /var/cache/dictionaries-common
+    - /var/cache/fontconfig
+    - /var/cache/ldconfig
+    - /var/cache/man
+    - /var/lib/dbus/machine-id
+    - "/var/log/*"
+
+#if !defined(DO_BUILDS_IN_STAGES)
+#error Building the core base image needs DO_BUILDS_IN_STAGES defined
+#endif
+
+  copy:
+    - from: VANILLA_DESKTOP_BASE
+      srcdst:
+        "/stage/*.deb": /build/vanilla-desktop-base/
+    - from: VANILLA_BACKGROUNDS
+      srcdst:
+        "/stage/*.deb": /build/vanilla-backgrounds/
+    - from: VANILLA_GNOME_DEFAULT_SETTINGS
+      srcdst:
+        "/stage/*.deb": /build/vanilla-gnome-default-settings/
+    - from: VANILLA_SIDELOAD_UTIL
+      srcdst:
+        "/stage/*.deb": /build/vanilla-sideload/
+    - from: VANILLA_UPDATES_UTIL
+      srcdst:
+        "/stage/usr": /build/vanilla-updates-utility/usr
+    - from: VANILLA_PRIME_UTIL
+      srcdst:
+        "/stage/*.deb": /build/vanilla-prime-utility/
+    - from: VANILLA_ABROOT_ROLLBACK_NOTIF
+      srcdst:
+        "/stage/usr": /build/abroot-rollback-notifier/usr
+
+
+  modules:
+  - name: init-setup
+    type: shell
+    commands:
+      - echo 'PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games"' > /etc/environment
+      - sed -i '4,10d' /etc/profile
+      - apt update
+      - apt clean
+      - apt-mark hold snapd gnome-software-plugin-snap papers gnome-extensions-app
+      - apt -y install squashfs-tools minisign
+
+  - name: desktop-packages-modules
+    type: includes
+    includes:
+      - modules-desktop/00-vanilla-tools.yml
+      - modules-desktop/00-vanilla-backgrounds.yml
+      - modules-desktop/00-vanilla-desktop-base.yml
+      - modules-desktop/00-vanilla-gnome-default-settings.yml
+      - modules-desktop/00-vanilla-sideload.yml
+      - modules-desktop/00-vanilla-updates-utility.yml
+      - modules-desktop/00-vanilla-prime-utility.yml
+      - gh:vanilla-os/desktop-image:dev:modules/00-vanilla-first-setup.yml
+      - gh:vanilla-os/desktop-image:dev:modules/00-vanilla-system-operator.yml
+      - gh:vanilla-os/desktop-image:dev:modules/00-vanilla-migration.yml
+      - gh:vanilla-os/desktop-image:dev:modules/03-fswarn.yml
+      - modules-desktop/10-vanilla-abroot-rollback-notifier.yml
+      - gh:vanilla-os/desktop-image:dev:modules/15-gnome-essentials.yml
+      - gh:vanilla-os/desktop-image:dev:modules/18-libs-extra.yml
+      - gh:vanilla-os/desktop-image:dev:modules/21-gnome-control-center.yml
+      - gh:vanilla-os/desktop-image:dev:modules/35-nautilus-terminal-rightclick.yml
+      - gh:vanilla-os/desktop-image:dev:modules/40-gnome-appearance.yml
+      - gh:vanilla-os/desktop-image:dev:modules/50-laptop-goodies.yml
+      - gh:vanilla-os/desktop-image:dev:modules/60-media.yml
+      - gh:vanilla-os/desktop-image:dev:modules/80-printers.yml
+      - gh:vanilla-os/desktop-image:dev:modules/100-accessibility.yml
+      - gh:vanilla-os/desktop-image:dev:modules/110-fonts.yml
+      - gh:vanilla-os/desktop-image:dev:modules/120-network.yml
+      COMMENT - gh:vanilla-os/desktop-image:dev:modules/121-disable-ssh-daemon.yml
+      - gh:vanilla-os/desktop-image:dev:modules/130-plymouth.yml
+      - gh:vanilla-os/desktop-image:dev:modules/131-plymouth-theme-vanilla.yml
+      - gh:vanilla-os/desktop-image:dev:modules/140-password.yml
+      - gh:vanilla-os/desktop-image:dev:modules/160-utilities.yml
+      COMMENT - gh:vanilla-os/desktop-image:dev:modules/170-gnome-software-vso-plugin.yml
+      - gh:vanilla-os/desktop-image:dev:modules/997-misc-setup.yml
+      - gh:vanilla-os/desktop-image:dev:modules/999-cleanup.yml
+
+  - name: cleanup-and-sysconf-setup
+    type: shell
+    commands:
+      - apt autoremove -y
+      - apt clean
+      COMMENT - lpkg --lock
+      - rsync -a /etc/ /sysconf/
+    cleanup:
+      - /sysconf/resolv.conf
+
+- id: initrd
+  base: build
+  runs:
+    commands:
+      - touch $(readlink -f /initrd.img)
+#endif
+
+- id: CUSTOM_IMAGE_BUILD_STAGE
+#if defined(BUILD_DESKTOP_BASE)
+  base: DESKTOP_BASE_BUILD_STAGE
+#else
+  base: BASE_IMAGE
+#endif
+
+  singlelayer: false
+  adds:
+    - srcdst:
+        includes.container: /
   labels:
     maintainer: JustSaft
   args:
@@ -35,16 +516,15 @@ stages:
     - "/var/log/*"
 
   modules:
+#if !defined(BUILD_DESKTOP_BASE)
   - name: init-setup
     type: shell
     commands:
       - lpkg --unlock
-      - echo 'PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games"' >> /etc/environment
       - sed -i '4,10d' /etc/profile
       - apt update
       - apt clean
-      - apt-mark hold snapd gnome-software-plugin-snap
-      - apt -y install squashfs-tools minisign
+#endif
 
   - name: mystuff
     type: includes
@@ -57,7 +537,8 @@ stages:
 #endif
 
       - modules/500-system.yml
-      - modules/600-utils.yml
+      - modules/500-containers.yml
+      - modules/500-gs-customization.yml
       - modules/601-audio.yml
 
 #if defined(BUILD_WITH_EVREMAP)
@@ -66,8 +547,8 @@ stages:
       - modules/604-keyd.yml
 #endif
 
-#if defined(BUILD_WITH_VIRT)
-      - modules/605-virt.yml
+#if defined(BUILD_WITH_QEMU)
+      - modules/605-qemu.yml
 #endif
 
       - modules/620-gaming.yml
@@ -83,13 +564,18 @@ stages:
 
 #if defined(BUILD_WITH_KDECONNECT_FROM_REPOS)
       - modules/627-kdeconnect.yml
-#else
+#endif
+
+#if defined(BUILD_WITH_KDECONNECT_NIGHTLY)
       - modules/627-kdeconnect-nightly.yml
+#endif
+
+#if defined(BUILD_WITH_KDECONNECT_FROM_REPOS) && BUILD_WITH_KDECONNECT_NIGHTLY
+#error Refusing build with both kde connect binaries because why would you
 #endif
 
       - modules/628-tailscale.yml
       - modules/629-lact.yml
-      - modules/700-gs-customization.yml
       - modules/999-cleanup.yml
 
   - name: cleanup-and-sysconf-setup
@@ -100,13 +586,16 @@ stages:
       - apt clean
       - lpkg --lock
 
-COMMENT      - rsync -a /etc/ /sysconf/
-COMMENT      cleanup:
-COMMENT        - /sysconf/resolv.conf
-COMMENT 
-COMMENT 
-COMMENT  - id: initrd
-COMMENT    base: build
-COMMENT    runs:
-COMMENT      commands:
-COMMENT        - touch $(readlink -f /initrd.img)
+#if 0
+      - rsync -a /etc/ /sysconf/
+    cleanup:
+      - /sysconf/resolv.conf
+
+
+- id: initrd
+  base: build
+  runs:
+    commands:
+      - touch $(readlink -f /initrd.img)
+
+#endif
