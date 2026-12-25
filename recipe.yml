@@ -99,10 +99,9 @@ stages:
       - apt purge --autoremove -y
       - apt clean
       - lpkg --lock
-
-COMMENT      - rsync -a /etc/ /sysconf/
-COMMENT      cleanup:
-COMMENT        - /sysconf/resolv.conf
+      - rsync -a /etc/ /sysconf/
+    cleanup:
+      - /sysconf/resolv.conf
 
 - id: initrd
   base: build
