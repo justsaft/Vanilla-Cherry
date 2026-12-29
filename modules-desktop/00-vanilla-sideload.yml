@@ -1,0 +1,8 @@
+name: vanilla-sideload
+type: shell
+commands:
+  - apt-get install -y -qq --no-install-recommends "/build/vanilla-sideload/*.deb"
+  - mkdir -p /etc/skel/.config
+  - printf '[Default Applications]\n' > /etc/skel/.config/mimeapps.list
+  - printf 'application/vnd.debian.binary-package=org.vanillaos.Sideload.desktop\n' >> /etc/skel/.config/mimeapps.list
+  - rm -rf /build/vanilla-sideload

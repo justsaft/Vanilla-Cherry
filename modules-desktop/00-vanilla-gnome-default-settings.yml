@@ -1,0 +1,5 @@
+name: vanilla-gnome-default-settings
+type: shell
+commands:
+  - apt-get install -y -qq --no-install-recommends "/build/vanilla-gnome-default-settings/*.deb"
+  - rm -rf /build/vanilla-gnome-default-settings

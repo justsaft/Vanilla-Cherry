@@ -1,0 +1,5 @@
+name: vanilla-prime-utility
+type: shell
+commands:
+  - apt-get install -y -qq --no-install-recommends "/build/vanilla-prime-utility/*.deb"
+  - rm -rf /build/vanilla-prime-utility

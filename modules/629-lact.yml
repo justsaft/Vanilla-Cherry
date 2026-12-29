@@ -12,6 +12,7 @@ sources:
 commands:
   - ARCH=$(dpkg --print-architecture)
   - cp -a /sources/lact-install/lact-v0.10.1-${ARCH}/. /
+  - mkdir -p /etc/systemd/system/multi-user.target.wants
   - ln -sf /usr/lib/systemd/system/lactd.service /etc/systemd/system/multi-user.target.wants/lactd.service
 
 modules:

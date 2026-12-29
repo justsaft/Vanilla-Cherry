@@ -1,0 +1,5 @@
+name: abroot-rollback-notifier
+type: shell
+commands:
+  - cp -a /build/abroot-rollback-notifier/usr/. /usr/
+  - rm -rf /build/abroot-rollback-notifier

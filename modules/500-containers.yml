@@ -1,0 +1,8 @@
+name: conatiners
+type: apt
+sources:
+  - packages:
+    - podman
+    - podman-compose
+    - runc
+    - incus
