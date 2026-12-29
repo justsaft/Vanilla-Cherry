@@ -480,8 +480,8 @@ stages:
     cleanup:
       - /sysconf/resolv.conf
 
-- id: initrd
-  base: build
+- id: INITRD_STAGE
+  base: DESKTOP_BASE_BUILD_STAGE
   runs:
     commands:
       - touch $(readlink -f /initrd.img)
@@ -596,8 +596,8 @@ stages:
     cleanup:
       - /sysconf/resolv.conf
 
-- id: initrd
-  base: build
+- id: INITRD_STAGE_CUSTOM_IMAGE
+  base: CUSTOM_IMAGE_BUILD_STAGE
   runs:
   commands:
     - touch $(readlink -f /initrd.img)
