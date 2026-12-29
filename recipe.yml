@@ -11,7 +11,7 @@ id: IMAGE_NAME
 vibversion: 1.1.0
 
 stages:
-- id: APX_RS_BUILD
+- id: apx_rs_build
   base: ghcr.io/vanilla-os/pico:latest
   addincludes: false
   singlelayer: false
@@ -42,7 +42,7 @@ stages:
               - make
 
 #if defined(DO_BUILDS_IN_STAGES)
-- id: DISTROBOX_BUILD
+- id: distrobox_build
   base: ghcr.io/vanilla-os/pico:latest
   addincludes: false
   singlelayer: false
@@ -65,7 +65,7 @@ stages:
                 - make
                 - podman
 
-- id: VANILLA_DESKTOP_BASE
+- id: vanilla_desktop_base
   base: ghcr.io/vanilla-os/pico:latest
   addincludes: false
   singlelayer: false
@@ -87,7 +87,7 @@ stages:
           paths:
             - desktop-base
 
-- id: VANILLA_ABROOT_ROLLBACK_NOTIF
+- id: vanilla_abroot_rollback_notif
   base: ghcr.io/vanilla-os/pico:latest
   addincludes: false
   singlelayer: false
@@ -110,7 +110,7 @@ stages:
               - gettext
               - meson
 
-- id: VANILLA_BACKGROUNDS
+- id: vanilla_backgrounds
   base: ghcr.io/vanilla-os/pico:latest
   addincludes: false
   singlelayer: false
@@ -140,7 +140,7 @@ stages:
                   - libglib2.0-dev
                   - meson
 
-- id: VANILLA_GNOME_DEFAULT_SETTINGS
+- id: vanilla_gnome_default_settings
   base: ghcr.io/vanilla-os/pico:latest
   addincludes: false
   singlelayer: false
@@ -167,7 +167,7 @@ stages:
                   - dpkg-dev
                   - libglib2.0-bin
 
-- id: VANILLA_SIDELOAD_UTIL
+- id: vanilla_sideload_util
   base: ghcr.io/vanilla-os/pico:latest
   addincludes: false
   singlelayer: false
@@ -208,7 +208,7 @@ stages:
                   - meson
                   - python3
 
-- id: VANILLA_UPDATES_UTIL
+- id: vanilla_updates_util
   base: ghcr.io/vanilla-os/pico:latest
   addincludes: false
   singlelayer: false
@@ -232,7 +232,7 @@ stages:
               - libadwaita-1-dev
               - meson
 
-- id: VANILLA_PRIME_UTIL
+- id: vanilla_prime_util
   base: ghcr.io/vanilla-os/pico:latest
   addincludes: false
   singlelayer: false
@@ -266,7 +266,7 @@ stages:
 
 #if defined(BUILD_CORE_BASE)
 
-- id: CORE_BASE_BUILD_STAGE
+- id: core_base_build_stage
   base: BASE_IMAGE
   singlelayer: false
   adds:
@@ -295,10 +295,10 @@ stages:
 #endif
 
   copy:
-    - from: APX_RS_BUILD
+    - from: apx_rs_build
       srcdst:
         "/stage": /
-    - from: DISTROBOX_BUILD
+    - from: distrobox_build
       srcdst:
         "/stage": /
 
@@ -368,9 +368,9 @@ stages:
 #endif
 
 #if defined(BUILD_DESKTOP_BASE)
-- id: DESKTOP_BASE_BUILD_STAGE
+- id: desktop_base_build_stage
 #if defined(BUILD_CORE_BASE)
-  base: CORE_BASE_BUILD_STAGE
+  base: core_base_build_stage
 #else
   base: BASE_IMAGE
 #endif
@@ -401,25 +401,25 @@ stages:
 #endif
 
   copy:
-    - from: VANILLA_DESKTOP_BASE
+    - from: vanilla_desktop_base
       srcdst:
         "/stage/*.deb": /build/vanilla-desktop-base/
-    - from: VANILLA_BACKGROUNDS
+    - from: vanilla_backgrounds
       srcdst:
         "/stage/*.deb": /build/vanilla-backgrounds/
-    - from: VANILLA_GNOME_DEFAULT_SETTINGS
+    - from: vanilla_gnome_default_settings
       srcdst:
         "/stage/*.deb": /build/vanilla-gnome-default-settings/
-    - from: VANILLA_SIDELOAD_UTIL
+    - from: vanilla_sideload_util
       srcdst:
         "/stage/*.deb": /build/vanilla-sideload/
-    - from: VANILLA_UPDATES_UTIL
+    - from: vanilla_updates_util
       srcdst:
         "/stage/usr": /build/vanilla-updates-utility/usr
-    - from: VANILLA_PRIME_UTIL
+    - from: vanilla_prime_util
       srcdst:
         "/stage/*.deb": /build/vanilla-prime-utility/
-    - from: VANILLA_ABROOT_ROLLBACK_NOTIF
+    - from: vanilla_abroot_rollback_notif
       srcdst:
         "/stage/usr": /build/abroot-rollback-notifier/usr
 
@@ -480,16 +480,16 @@ stages:
     cleanup:
       - /sysconf/resolv.conf
 
-- id: INITRD_STAGE
-  base: DESKTOP_BASE_BUILD_STAGE
+- id: initrd_stage
+  base: desktop_base_build_stage
   runs:
     commands:
       - touch $(readlink -f /initrd.img)
 #endif
 
-- id: CUSTOM_IMAGE_BUILD_STAGE
+- id: custom_image_build_stage
 #if defined(BUILD_DESKTOP_BASE)
-  base: DESKTOP_BASE_BUILD_STAGE
+  base: desktop_base_build_stage
 #else
   base: BASE_IMAGE
 #endif
@@ -596,8 +596,8 @@ stages:
     cleanup:
       - /sysconf/resolv.conf
 
-- id: INITRD_STAGE_CUSTOM_IMAGE
-  base: CUSTOM_IMAGE_BUILD_STAGE
+- id: initrd_stage_custom_image
+  base: custom_image_build_stage
   runs:
   commands:
     - touch $(readlink -f /initrd.img)
